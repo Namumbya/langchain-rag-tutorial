@@ -120,6 +120,9 @@ def build_vector_store(settings: Settings | None = None) -> Chroma:
         embedding=embeddings,
         persist_directory=str(settings.chroma_path),
         collection_name=f"rag_{settings.embedding_provider}",
+        # Cosine keeps relevance scores in [0, 1]. Chroma's default (L2) gives
+        # scores near zero, so MIN_RELEVANCE_SCORE dropped correct chunks.
+        collection_metadata={"hnsw:space": "cosine"},
     )
     print(f"Saved vector store -> {settings.chroma_path}")
     return vector_store

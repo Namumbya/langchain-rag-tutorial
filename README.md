@@ -162,6 +162,31 @@ python -m rag.cli evaluate --provider openai
 
 Use this after changing chunking, embeddings, or retrieval settings.
 
+#### Results
+
+Local embeddings (`all-MiniLM-L6-v2`), the 8 articles in `data/knowledge_base/` (512 chunks),
+default chunking (800 / 150), the 10 cases in `src/rag/evaluate.py`:
+
+| Setup | hit@4 | MRR |
+|-------|-------|-----|
+| MMR, k=4, title prefix (default) | 10/10 | 1.000 |
+| MMR, k=4, **no** title prefix | 10/10 | 0.875 |
+| Similarity, threshold 0.3, L2 distance (before fix) | 6/10 | 0.600 |
+| Similarity, threshold 0.3, cosine distance | 10/10 | 1.000 |
+
+What this shows:
+
+- **The title prefix helps.** Without it, two answers drop to rank 2 and rank 4.
+- **The eval caught a bug.** The store used Chroma's default L2 distance, so relevance
+  scores came out near zero (the right chunk for "main stages of a RAG pipeline" scored 0.03).
+  The 0.3 threshold then threw away correct chunks, and 4 of 10 questions lost the right
+  article. With nothing left, `query` answers "Unable to find matching results in the
+  knowledge base." The store now uses cosine distance. If you built an
+  index before this change, run `ingest` again to rebuild it.
+- **The set is too easy.** Every case has one obvious article, so good setups all score
+  10/10. Harder cases (several plausible articles, questions with no answer in the
+  corpus) are the next step.
+
 ---
 
 ## Testing & CI
