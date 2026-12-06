@@ -48,3 +48,27 @@ def test_with_title_header_prefixes_once():
     # idempotent
     again = _with_title_header(headed)
     assert again.page_content.count("Vector database\n\n") == 1
+
+
+def test_build_vector_store_uses_cosine_relevance(tmp_path, monkeypatch):
+    import dataclasses
+
+    from langchain_core.embeddings import DeterministicFakeEmbedding
+
+    import rag.ingest as ingest
+    from rag.config import get_settings
+
+    data_dir = tmp_path / "kb"
+    data_dir.mkdir()
+    (data_dir / "a.md").write_text("# Alpha\n\nAlpha content about vectors.", encoding="utf-8")
+    (data_dir / "b.md").write_text("# Beta\n\nBeta content about search.", encoding="utf-8")
+    monkeypatch.setattr(ingest, "get_embeddings", lambda _s: DeterministicFakeEmbedding(size=16))
+    settings = dataclasses.replace(
+        get_settings("huggingface"), data_dir=data_dir, chroma_root=tmp_path / "chroma"
+    )
+
+    store = ingest.build_vector_store(settings)
+
+    assert store._collection.metadata["hnsw:space"] == "cosine"
+    scores = [s for _, s in store.similarity_search_with_relevance_scores("Alpha", k=2)]
+    assert all(0.0 <= s <= 1.0 for s in scores)
