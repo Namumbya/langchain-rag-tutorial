@@ -256,6 +256,8 @@ Normal — model weights download once.
 
 ---
 
-## License note on the knowledge base
+## License
 
-Wikipedia article text is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `data/knowledge_base/ATTRIBUTION.md` after download.
+Code: [MIT](LICENSE).
+
+Wikipedia article text in `data/knowledge_base/` is not covered by the MIT license. It is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `data/knowledge_base/ATTRIBUTION.md` after download.

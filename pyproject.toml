@@ -3,6 +3,8 @@ name = "langchain-rag-tutorial"
 version = "0.3.0"
 description = "Hands-on RAG tutorial comparing OpenAI and HuggingFace embeddings, with optional Ollama answers"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "python-dotenv>=1.0.1",
@@ -35,7 +37,7 @@ rag-compare = "rag.cli:compare"
 rag-evaluate = "rag.cli:evaluate"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
